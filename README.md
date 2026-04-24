@@ -98,6 +98,23 @@ python -m reasoning_model.cli.train_grpo \
 See [dev/grpo_training_report.md](dev/grpo_training_report.md) for live
 numbers, training curves, and hand-built OOM triage notes.
 
+### Results preview
+
+**Toy dataset, 15 steps** — reward climbs from 0.24 → 1.06 peak, `acc_frac`
+from 0.125 → 0.875:
+
+![toy run training curves](runs/grpo-toy-15/train.png)
+
+**GSM8K, 50 steps (killed at first checkpoint)** — baseline 34% → step-50
+38% accuracy (+4 pp), format rate 52% → 64% (+12 pp) on a held-out 50-problem
+eval. Training-time curves:
+
+![GSM8K run training curves](runs/grpo-gsm8k-500/train.png)
+
+Quick panel read: `ratio_mean` sits dead on 1.0, `kl_mean` grows linearly to
+~0.005 (far under danger), `eos_frac` rises as the model learns to
+terminate, `entropy` falls as the policy sharpens.
+
 ## The GRPO pipeline in one paragraph
 
 For each prompt, sample G completions from the current policy. Score each
