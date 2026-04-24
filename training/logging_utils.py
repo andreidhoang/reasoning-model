@@ -5,6 +5,17 @@ import os
 from collections import defaultdict
 
 
+def _fmt_num(v) -> str:
+    """Format a metric value: 4 decimals for 'normal' magnitudes, scientific
+    notation for very small non-zero values so lr=1e-6 doesn't print as 0.0000."""
+    if not isinstance(v, float):
+        return str(v)
+    av = abs(v)
+    if av == 0.0 or av >= 5e-5:
+        return f"{v:.4f}"
+    return f"{v:.2e}"
+
+
 class Logger:
     def __init__(self, *, project: str | None = None, run_name: str | None = None,
                  cfg: dict | None = None):
@@ -21,8 +32,7 @@ class Logger:
         if self._wandb is not None:
             self._wandb.log(metrics, step=step)
         # Always print a one-liner so runs without wandb are debuggable.
-        flat = " ".join(f"{k}={v:.4f}" if isinstance(v, float) else f"{k}={v}"
-                        for k, v in metrics.items())
+        flat = " ".join(f"{k}={_fmt_num(v)}" for k, v in metrics.items())
         print(f"[step {step:>5}] {flat}", flush=True)
 
     def finish(self) -> None:
