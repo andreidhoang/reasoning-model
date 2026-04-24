@@ -80,8 +80,14 @@ python -m reasoning_model.cli.train_grpo \
 
 Effective batch per step: `prompt_batch × group_size = 2 × 4 = 8` sequences, `4` inner PPO epochs.
 
-**Log:** [../../runs/grpo-toy-15/train.log](../../runs/grpo-toy-15/train.log)
-**Plot:** [../../runs/grpo-toy-15/train.png](../../runs/grpo-toy-15/train.png)
+**Log:** [../runs/grpo-toy-15/train.log](../runs/grpo-toy-15/train.log)
+
+![toy run training curves](../runs/grpo-toy-15/train.png)
+
+Read the panels: reward signals climb steadily (format_frac → 0.9, acc_frac
+→ 0.75); `ratio_mean` stays flat on 1.0; KL rises from 0.0005 to 0.04 (still
+far under danger); response length shrinks from ~90 to ~60 tokens as the
+model learns to terminate cleanly; entropy falls as the policy sharpens.
 
 ### Results — learning curve
 
@@ -396,10 +402,31 @@ most rollouts hit the 512-token cap without early-break so decode runs the
 full budget, (c) `micro_bsz=2` (post-OOM) doubles the number of
 forward/backward passes per inner epoch.
 
+**Training curves (50 steps):**
+
+![GSM8K run training curves](../runs/grpo-gsm8k-500/train.png)
+
+Panel-by-panel:
+- **reward signals** — `format_frac` lives around 0.78 from step 5 onwards
+  (model figured out the format quickly). `acc_frac` is noisy per-step but
+  shows a slow upward trend from 0.27 (steps 1-10 mean) to 0.39 (steps 41-50
+  mean).
+- **losses** — `kl_loss` climbs smoothly, `pg_loss` and `total_loss` noisy around 0.05.
+- **policy ratio** — flat at 1.000 ± 0.002. Four inner PPO epochs did not
+  push the policy far from the rollout policy.
+- **KL to ref + clip fraction** — `kl_mean` grows linearly from 0.0005 to
+  ~0.005 (still 20× below the 0.1 danger threshold). `ratio_clip_frac` rises
+  from 0.002 to 0.007 — clipping rarely binds at this lr.
+- **response length** — means slowly drift down (model terminating earlier
+  when confident); p95 stays pinned at 512 (many rollouts still hit the cap).
+- **eos_frac + entropy** — `eos_frac` rises from 0.47 to ~0.68, `entropy`
+  drops from 0.5 to 0.35 — the policy is sharpening.
+- **gradient norm** — healthy noise band 8-14, always within the `max_grad_norm=1.0` clip.
+
 **Artifacts (in-repo):**
-- [../../runs/grpo-gsm8k-500/train.log](../../runs/grpo-gsm8k-500/train.log)
-- [../../runs/grpo-gsm8k-500/train.png](../../runs/grpo-gsm8k-500/train.png) (5-panel plot)
-- [../../runs/grpo-gsm8k-500/step-50/](../../runs/grpo-gsm8k-500/step-50/) — policy safetensors + config + tokenizer (gitignored: weights too big)
+- [../runs/grpo-gsm8k-500/train.log](../runs/grpo-gsm8k-500/train.log)
+- [../runs/grpo-gsm8k-500/train.png](../runs/grpo-gsm8k-500/train.png) (8-panel plot)
+- [../runs/grpo-gsm8k-500/step-50/](../runs/grpo-gsm8k-500/step-50/) — policy safetensors + config + tokenizer (weights gitignored due to size)
 
 ## Next — Experiment 3 (pending)
 

@@ -44,29 +44,61 @@ def main() -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    # Each panel has its own scale; group only metrics that are directly comparable.
     panels = [
-        ("reward", ["reward/mean", "reward/acc_frac", "reward/format_frac"]),
-        ("loss", ["pg_loss", "kl_loss", "total_loss"]),
-        ("ppo health", ["ratio_mean", "ratio_clip_frac", "kl_mean"]),
-        ("length / entropy", ["resp_len/mean", "eos_frac", "entropy"]),
-        ("optim", ["grad_norm", "lr"]),
+        # (title, ylabel, [keys], ylim_or_None)
+        ("reward signals", "value",
+         ["reward/mean", "reward/acc_frac", "reward/format_frac", "reward/std"], (0.0, 1.3)),
+        ("losses", "loss",
+         ["pg_loss", "kl_loss", "total_loss"], None),
+        ("policy ratio (should stay ≈1.0)", "ratio",
+         ["ratio_mean"], (0.985, 1.015)),
+        ("KL to reference + clip fraction", "value",
+         ["kl_mean", "ratio_clip_frac"], None),
+        ("response length (tokens)", "tokens",
+         ["resp_len/mean", "resp_len/p95"], None),
+        ("eos_frac + entropy", "value",
+         ["eos_frac", "entropy"], (0.0, 1.2)),
+        ("gradient norm (pre-clip)", "grad_norm", ["grad_norm"], None),
+        ("learning rate", "lr", ["lr"], None),
     ]
-    panels = [(title, [k for k in keys if k in series]) for title, keys in panels]
-    panels = [p for p in panels if p[1]]
+    panels = [(title, ylabel, [k for k in keys if k in series], ylim)
+              for (title, ylabel, keys, ylim) in panels]
+    panels = [p for p in panels if p[2]]
 
-    fig, axes = plt.subplots(len(panels), 1, figsize=(10, 3 * len(panels)), sharex=True)
-    if len(panels) == 1:
-        axes = [axes]
-    for ax, (title, keys) in zip(axes, panels):
+    n = len(panels)
+    ncols = 2
+    nrows = (n + 1) // 2
+    fig, axes = plt.subplots(nrows, ncols, figsize=(14, 2.4 * nrows), sharex=True)
+    axes = axes.flatten() if nrows > 1 else ([axes] if ncols == 1 else list(axes))
+
+    for ax, (title, ylabel, keys, ylim) in zip(axes, panels):
         for k in keys:
             xs, ys = zip(*series[k])
-            ax.plot(xs, ys, label=k, linewidth=1.3)
-        ax.set_title(title)
-        ax.legend(fontsize=8, loc="best")
+            ax.plot(xs, ys, label=k, linewidth=1.2, alpha=0.9)
+        ax.set_title(title, fontsize=10)
+        ax.set_ylabel(ylabel, fontsize=8)
         ax.grid(alpha=0.3)
-    axes[-1].set_xlabel("step")
+        ax.legend(fontsize=7, loc="best")
+        if ylim is not None:
+            ax.set_ylim(*ylim)
+        if title.startswith("policy ratio"):
+            ax.axhline(1.0, color="k", alpha=0.3, linewidth=0.6, linestyle="--")
+        if title.startswith("reward"):
+            # reward ceiling (format max=1.0, total can exceed via composite)
+            ax.axhline(1.0, color="k", alpha=0.2, linewidth=0.5, linestyle=":")
+
+    # hide any unused axes
+    for ax in axes[n:]:
+        ax.axis("off")
+
+    for ax in axes[-ncols:]:
+        ax.set_xlabel("step", fontsize=8)
+
+    title = Path(log_path).parent.name
+    fig.suptitle(f"GRPO training — {title}", fontsize=12, y=0.995)
     fig.tight_layout()
-    fig.savefig(out_path, dpi=120)
+    fig.savefig(out_path, dpi=120, bbox_inches="tight")
     print(f"wrote {out_path}")
 
 
