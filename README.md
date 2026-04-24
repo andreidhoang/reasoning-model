@@ -1,7 +1,7 @@
 # reasoning_model
 
-**Educational, from-scratch** PyTorch implementations of **Qwen3.5** and
-**Gemma4**, plus a minimal **GRPO** (DeepSeek-R1 style) RL training
+**Educational purpose: from-scratch** PyTorch implementations of **Qwen3.5** and
+**Gemma4** following HuggingFace, plus a minimal **GRPO** (DeepSeek-R1 style) RL training
 pipeline for math reasoning. No `transformers` dependency — loads stock
 HuggingFace safetensors checkpoints directly.
 
@@ -126,7 +126,9 @@ being noisy.
 
 Panel read: `ratio_mean` sits dead on 1.0, `kl_mean` grows linearly to
 ~0.005 (far under the 0.1 danger line), `eos_frac` rises as the model
-learns to terminate, `entropy` falls as the policy sharpens.
+learns to terminate, `entropy` falls as the policy sharpens, and the `lr`
+panel shows the 20-step linear warmup ramp to `1e-6` then barely-started
+cosine decay.
 
 ## The GRPO pipeline in one paragraph
 
