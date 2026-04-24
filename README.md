@@ -17,7 +17,7 @@ reward functions — legible line by line.
 - **Minimal dependency tree.** Only `torch + tokenizers + safetensors +
   huggingface_hub`. No `transformers`, `trl`, `deepspeed`, or `vllm` at
   runtime — every layer of the stack is visible in this repo.
-- **GRPO for reasoning, hand-written.** ~600 LOC of training code that
+- **GRPO for reasoning.** ~600 LOC of training code that
   follows the DeepSeek-R1 recipe directly, with unit tests for the parts
   that are easy to get wrong (left-padded `position_ids`,
   rollout-step → shift-label alignment, k3 KL estimator).
