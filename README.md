@@ -235,3 +235,5 @@ SymPy-based math verifier, async/off-policy replay, HF `transformers` or
 Model implementations follow the public architectures of Qwen3.5 and
 Gemma4; loader consumes the official HF safetensors checkpoints unchanged.
 GRPO trainer written from scratch following the DeepSeek-R1 paper.
+
+# reasoning-model
