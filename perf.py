@@ -1,7 +1,7 @@
 """
-Inference performance profiler — production-grade benchmarking for autoregressive LMs.
+Inference performance profiler — educational benchmarking harness for autoregressive LMs.
 
-What this measures (and why frontier inference engineers care):
+What this measures (and why each number matters in practice):
 
     Latency
     -------
@@ -36,8 +36,8 @@ Timing methodology:
     actually done. Events record on the stream and report real GPU time.
 
 References:
-    MFU/MBU framing follows the PaLM paper (Chowdhery et al., 2022) and the vLLM
-    + Triton/Anyscale benchmarking conventions adopted across frontier labs.
+    MFU/MBU framing follows the PaLM paper (Chowdhery et al., 2022) and
+    published vLLM / Triton / Anyscale benchmarking conventions.
 """
 
 from __future__ import annotations

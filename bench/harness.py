@@ -1,5 +1,5 @@
 """
-BenchmarkHarness — production-grade benchmark execution.
+BenchmarkHarness — isolated benchmark execution.
 
 Features:
 - Subprocess isolation (fresh Python interpreter per variant)

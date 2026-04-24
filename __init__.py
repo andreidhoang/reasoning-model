@@ -1,6 +1,7 @@
 """
-reasoning_model — standalone implementations of frontier LLMs (Qwen3.5, Gemma4) with no
-runtime dependency on the `transformers` package (only PyTorch + optional CUDA kernels).
+reasoning_model — educational from-scratch PyTorch implementations of
+Qwen3.5 and Gemma4 with no runtime dependency on the `transformers` package.
+Built to be read, modified, and learned from.
 
 Public API — typical usage:
 

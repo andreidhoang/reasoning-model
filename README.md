@@ -1,18 +1,26 @@
 # reasoning_model
 
-From-scratch PyTorch implementations of **Qwen3.5** and **Gemma4**, plus a
-minimal **GRPO** (DeepSeek-R1 style) RL training pipeline for math
-reasoning. No `transformers` dependency — loads stock HuggingFace
-safetensors checkpoints directly.
+**Educational, from-scratch** PyTorch implementations of **Qwen3.5** and
+**Gemma4**, plus a minimal **GRPO** (DeepSeek-R1 style) RL training
+pipeline for math reasoning. No `transformers` dependency — loads stock
+HuggingFace safetensors checkpoints directly.
+
+This repo is a learning artifact, not a production framework. It exists
+to make the full stack — attention kernels, KV cache, sampling, RL loss,
+reward functions — legible line by line.
 
 ## Why this exists
 
-- Treat LLM internals as first-class code you can read, modify, and
-  benchmark — not a black box behind `AutoModelForCausalLM.from_pretrained`.
-- Keep the dependency tree minimal: `torch + tokenizers + safetensors +
-  huggingface_hub`. No `transformers`, `trl`, `deepspeed`, or `vllm` at runtime.
-- Learn RL for LLMs by building the full GRPO pipeline in ~600 LOC instead
-  of importing `trl.GRPOTrainer`.
+- **Learn by building.** Treat LLM internals as first-class code you can
+  read, modify, and benchmark — not a black box behind
+  `AutoModelForCausalLM.from_pretrained`.
+- **Minimal dependency tree.** Only `torch + tokenizers + safetensors +
+  huggingface_hub`. No `transformers`, `trl`, `deepspeed`, or `vllm` at
+  runtime — every layer of the stack is visible in this repo.
+- **GRPO for reasoning, hand-written.** ~600 LOC of training code that
+  follows the DeepSeek-R1 recipe directly, with unit tests for the parts
+  that are easy to get wrong (left-padded `position_ids`,
+  rollout-step → shift-label alignment, k3 KL estimator).
 
 ## Install
 
