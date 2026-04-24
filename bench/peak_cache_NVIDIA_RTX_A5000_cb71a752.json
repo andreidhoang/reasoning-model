@@ -1,0 +1,10 @@
+{
+  "bandwidth_gb_s": 632.33,
+  "compute_tflops": 93.66,
+  "l2_bandwidth_gb_s": 693.92,
+  "gpu_name": "NVIDIA RTX A5000",
+  "dtype": "torch.bfloat16",
+  "arch": "ampere",
+  "sm_version": "sm_86",
+  "memory_type": "GDDR6"
+}

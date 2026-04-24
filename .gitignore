@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Model checkpoints (too large for git; keep logs + configs)
+runs/*/step-*/model.safetensors
+runs/*/step-*/trainer_state.pt
+runs/*/checkpoint-*/model.safetensors
+runs/*/checkpoint-*/trainer_state.pt
+
+# Data caches
+.cache/
+.hf_home/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
