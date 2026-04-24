@@ -100,20 +100,33 @@ numbers, training curves, and hand-built OOM triage notes.
 
 ### Results preview
 
-**Toy dataset, 15 steps** — reward climbs from 0.24 → 1.06 peak, `acc_frac`
-from 0.125 → 0.875:
+**Toy dataset, 15 steps.** Per-step rewards bounce around (only 2 prompts ×
+4 rollouts per step, so lots of per-step variance), but the training-window
+average moves from steps 1–5 mean reward 0.55 to steps 11–15 mean reward
+0.88. Peak per-step reward hit 1.06 (steps 11 and 13). This is essentially
+memorization of 8 problems, not a generalization result — it's a smoke test.
 
 ![toy run training curves](runs/grpo-toy-15/train.png)
 
-**GSM8K, 50 steps (killed at first checkpoint)** — baseline 34% → step-50
-38% accuracy (+4 pp), format rate 52% → 64% (+12 pp) on a held-out 50-problem
-eval. Training-time curves:
+**GSM8K, 50 steps (killed at first checkpoint for inspection).** Held-out
+eval on 50 random GSM8K problems (`seed=0`, `T=1.0`, `max_new=512`),
+3–4 sampling-seed trials per checkpoint:
+
+| checkpoint | accuracy (4 trials) | mean | format (4 trials) | mean |
+|---|---|---|---|---|
+| baseline `/root/qwen3.5-0.8b` | 34 / 32 / 24 / 28 % | **29.5 %** | 52 / 54 / 44 / 52 % | **50.5 %** |
+| `runs/grpo-gsm8k-500/step-50` | 38 / 40 / 40 / 36 % | **38.5 %** | 64 / 56 / 66 / 66 % | **63.0 %** |
+| **Δ** | | **+9 pp** | | **+12.5 pp** |
+
+The distributions do not overlap — every step-50 trial beat every baseline
+trial on accuracy — so the gain is real at this sample size despite n=50
+being noisy.
 
 ![GSM8K run training curves](runs/grpo-gsm8k-500/train.png)
 
-Quick panel read: `ratio_mean` sits dead on 1.0, `kl_mean` grows linearly to
-~0.005 (far under danger), `eos_frac` rises as the model learns to
-terminate, `entropy` falls as the policy sharpens.
+Panel read: `ratio_mean` sits dead on 1.0, `kl_mean` grows linearly to
+~0.005 (far under the 0.1 danger line), `eos_frac` rises as the model
+learns to terminate, `entropy` falls as the policy sharpens.
 
 ## The GRPO pipeline in one paragraph
 

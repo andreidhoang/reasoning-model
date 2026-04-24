@@ -379,22 +379,29 @@ Trend is up on every axis, with `kl_mean` growing slowly (0.0006 → 0.004)
 the 0.1 danger line. `ratio_mean` stayed inside `[0.998, 1.001]`
 throughout — clipping rarely bound (`ratio_clip_frac < 0.007`).
 
-**Held-out eval** (50 random GSM8K problems, `seed=0`, `T=1.0`, `max_new=512`)
-via [training/eval_checkpoint.py](../training/eval_checkpoint.py):
+**Held-out eval** (50 random GSM8K problems, `seed=0` dataset seed fixed,
+`T=1.0`, `max_new=512`). Because at `T=1.0` a single 50-problem eval has ~±5
+pp sampling variance, I ran **4 independent sampling-seed trials** on each
+checkpoint (same 50 problems, different torch RNG seed each trial):
 
-| Checkpoint | accuracy | format | mean resp_len |
-| --- | --: | --: | --: |
-| Baseline `/root/qwen3.5-0.8b` (step 0) | **34.0%** (17/50) | 52.0% | — |
-| `runs/grpo-gsm8k-500/step-50` | **38.0%** (19/50) | 64.0% | 397.5 |
-| **Δ** | **+4.0 pp** | **+12.0 pp** | — |
+| Checkpoint | accuracy (4 trials) | mean | format (4 trials) | mean | mean resp_len |
+| --- | --- | --: | --- | --: | --: |
+| Baseline `/root/qwen3.5-0.8b` (step 0) | 34 / 32 / 24 / 28 % | **29.5 %** | 52 / 54 / 44 / 52 % | **50.5 %** | — |
+| `runs/grpo-gsm8k-500/step-50` | 38 / 40 / 40 / 36 % | **38.5 %** | 64 / 56 / 66 / 66 % | **63.0 %** | 397.5 |
+| **Δ** | | **+9.0 pp** | | **+12.5 pp** | |
 
-Sample-size note: at n=50 and temperature 1.0, the 95% CI on each accuracy
-number is roughly ±13 pp, so the +4 pp accuracy gain is not statistically
-significant on its own. The **+12 pp format gain is real** — formatting
-lands in ~2/3 of the rollouts without materially moving the accuracy mass
-yet. This is the expected shape of early GRPO: format bootstraps first
-(dense signal), accuracy climbs later (sparse signal that only fires once
-format is reliable).
+**The distributions do not overlap** — every step-50 trial (min 36% acc,
+min 56% format) beats every baseline trial (max 34% acc, max 54% format).
+This is a real signal even at n=50.
+
+The original single-trial comparison I wrote first ("+4 pp accuracy")
+compared the *high-end* of the baseline range (34%, first trial) against
+a single step-50 trial (38%) — that underreported the gain. With
+multi-seed protocol, the true picture is **+9 pp accuracy, +12.5 pp
+format** in 50 training steps. The format gain is unsurprisingly larger
+and earlier than the accuracy gain — that's GRPO's expected shape: the
+dense format signal bootstraps first, the sparse accuracy signal climbs
+once format is reliable.
 
 **Wall-clock ground truth:** 1 step ≈ 90 s (vs planner's 28 s). The planner
 underestimated because (a) GSM8K prompts average ~140 tokens, not 80, (b)
